@@ -19,7 +19,6 @@
 						<th>Nome</th>
 						<th>Preço</th>
 						<th>Modalidade</th>
-						<th>Data de inicio</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -27,7 +26,6 @@
 						<td th:text="${p.nome}"></td>
 						<td th:text="${p.preco}"></td>
 						<td th:text="${p.modalidade}"></td>
-						<td th:text="${p.dataInicio}"></td>
 					</tr>
 					<tr th:if="${#lists.isEmpty(listaPlano)}">
 						<td colspan="6" class="text-center text-muted py-4">Nenhum Plano cadastrado.</td>

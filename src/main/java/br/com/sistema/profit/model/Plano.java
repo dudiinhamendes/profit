@@ -13,6 +13,7 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -31,15 +32,8 @@ public class Plano {
 	private Double preco;
 	
 	private String modalidade;
+		
+	@OneToMany(mappedBy = "plano")
 	
-	private LocalDate dataInicio;
-	
-	@ManyToMany
-	@JoinTable(
-			name = "plano_aluno",
-			joinColumns = @JoinColumn(name = "plano_id"),
-			inverseJoinColumns = @JoinColumn(name = "aluno_id")
-			)
-	
-	private Set<Aluno> alunos = new HashSet<>();
+	private Set<PlanoAluno> PlanoAlunos = new HashSet<>();
 }

@@ -10,7 +10,9 @@ import org.springframework.stereotype.Service;
 
 import br.com.sistema.profit.model.Aluno;
 import br.com.sistema.profit.model.Plano;
+import br.com.sistema.profit.model.PlanoAluno;
 import br.com.sistema.profit.model.Usuario;
+import br.com.sistema.profit.repository.PlanoAlunoRepository;
 import br.com.sistema.profit.repository.PlanoRepository;
 import br.com.sistema.profit.security.FoiEncontradoException;
 import br.com.sistema.profit.security.NaoEncontradoException;
@@ -19,9 +21,11 @@ import br.com.sistema.profit.security.NaoEncontradoException;
 public class PlanoService {
 	
 	private PlanoRepository planoRepository;
+	private PlanoAlunoRepository planoAlunoRepository;
 	
-	public PlanoService(PlanoRepository planoRepository) {
-		this.planoRepository=planoRepository;
+	public PlanoService(PlanoRepository planoRepository, PlanoAlunoRepository planoAlunoRepository) {
+		this.planoRepository = planoRepository;
+		this.planoAlunoRepository = planoAlunoRepository;
 	}
 
 	
@@ -37,7 +41,13 @@ public class PlanoService {
 	}
 	
 	public List<Plano> buscarPorAluno(Aluno aluno) {
-		return planoRepository.findAllByAlunos(aluno);
+		
+		List<PlanoAluno> planoAlunos = planoAlunoRepository.findByAluno(aluno);
+		return planoAlunos.stream()
+				.map(PlanoAluno::getPlano)
+				.toList();
+		
+		// return planoRepository.findAllByAlunos(aluno);
 	}
 	
 	public void deletar(Long id) {
@@ -53,26 +63,13 @@ public class PlanoService {
 			throw new FoiEncontradoException("Já existe um plano cadastrado com este nome.");
 		}
 		
-		if (plano.getDataInicio() == null) {
-			plano.setDataInicio(LocalDate.now());
-		}
-		
-		if (plano.getId() != null) {
-			Plano planoBanco = buscarPorId(plano.getId());
-			plano.setAlunos(planoBanco.getAlunos());
-		}
-		 
 		return planoRepository.save(plano).getId();	 
 	}
 
 
 	public void removerAluno(Long idPlano, Long idAluno) {
-		Optional<Plano> plano = planoRepository.findById(idPlano);
-		plano.ifPresent(p -> {
-			Set<Aluno> listaAlunos = p.getAlunos().stream().filter(a -> !idAluno.equals(a.getId())).collect(Collectors.toSet());
-			p.setAlunos(listaAlunos);
-			planoRepository.save(p);
-		});
+		Optional<PlanoAluno> planoAluno = planoAlunoRepository.findByPlanoIdAndAlunoId(idPlano, idAluno);
+		planoAluno.ifPresent(planoAlunoRepository::delete);
 	}
 	
 }

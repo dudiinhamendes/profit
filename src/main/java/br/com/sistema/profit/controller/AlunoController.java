@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import br.com.sistema.profit.model.Aluno;
+import br.com.sistema.profit.repository.PlanoAlunoRepository;
 import br.com.sistema.profit.security.NaoEncontradoException;
 import br.com.sistema.profit.service.AlunoService;
 import br.com.sistema.profit.service.AvaliacaoFisicaService;
@@ -23,14 +24,16 @@ public class AlunoController implements CrudController<Aluno> {
 	AlunoService alunoService;
 	PlanoService planoService;
 	AvaliacaoFisicaService avaliacaoFisicaService;
+	PlanoAlunoRepository planoAlunoRepository; 
 
 	
 
 	public AlunoController(AlunoService alunoService, PlanoService planoService,
-			AvaliacaoFisicaService avaliacaoFisicaService) {
+			AvaliacaoFisicaService avaliacaoFisicaService, PlanoAlunoRepository planoAlunoRepository) {
 		this.alunoService = alunoService;
 		this.planoService = planoService;
 		this.avaliacaoFisicaService = avaliacaoFisicaService;
+		this.planoAlunoRepository = planoAlunoRepository;
 	}
 
 	@Override
@@ -50,7 +53,7 @@ public class AlunoController implements CrudController<Aluno> {
 			model.addAttribute("edit", false);
 			model.addAttribute("aluno", aluno);
 			model.addAttribute("listaAvaliacaoFisica", avaliacaoFisicaService.buscarPorAluno(aluno));
-			model.addAttribute("listaPlano", planoService.buscarPorAluno(aluno));
+			model.addAttribute("listaPlanoAluno", planoAlunoRepository.findByAluno(aluno));
 			return "aluno/form";
 		} catch(NaoEncontradoException  _) {
 			return "redirect:/aluno/listar?msg=e-notFound";
