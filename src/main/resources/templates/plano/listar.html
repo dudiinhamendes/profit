@@ -4,8 +4,9 @@
 
 <head>
 	<div th:replace="~{fragments/util :: head-content(title='Pro Fit - Planos')}"></div>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 overflow-x-hidden">
 	<header th:replace="~{fragments/util :: cabecalho}"></header>
 	<div th:replace="~{fragments/util :: mensagens}"></div>
 
@@ -30,7 +31,7 @@
 						<td th:text="${p.dataInicio}"></td>
 					</tr>
 					<tr th:if="${#lists.isEmpty(listaPlano)}">
-						<td colspan="6" class="text-center text-muted py-4">Nenhum Plano cadastrado.</td>
+						<td colspan="4" class="text-center text-muted py-4">Nenhum Plano cadastrado.</td>
 					</tr>
 				</tbody>	
 			</table>
