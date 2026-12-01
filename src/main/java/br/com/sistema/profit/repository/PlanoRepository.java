@@ -11,5 +11,5 @@ public interface PlanoRepository extends JpaRepository<Plano,Long>{
 
 	boolean existsByNome (String nome);
 
-	List<Plano> findAllByAlunos(Aluno aluno);
+	// List<Plano> findAllByAlunos(Aluno aluno);
 } 

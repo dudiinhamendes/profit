@@ -160,18 +160,16 @@
 						<h5 class="mb-0">Plano</h5>
 					</div>
 					<div class="card-body">
+						<p class="text-muted" th:if="${#lists.isEmpty(listaPlanoAluno)}">Nenhum plano cadastrado para este aluno.</p>
 
-						<p class="text-muted" th:if="${#lists.isEmpty(listaPlano)}">Nenhum plano cadastrado para este
-							aluno.</p>
-
-						<div class="table-responsive" th:unless="${#lists.isEmpty(listaPlano)}">
-							<table class="table table-sm align-middle">
-								<tbody>
-									<tr th:each="p : ${listaPlano}">
-										<td th:text="${p.nome}">Lorem Ipsum</td>
-				                        <td th:text="${p.dataInicio}">Lorem Ipsum</td>
-				                        <td th:text="${p.modalidade}">Lorem Ipsum</td>
-										<td th:onclick="|window.location.href='@{/plano/remover?id_plano={idp}&id_aluno={ida}(idp=${p.id}, ida=${aluno.id})}'|" sec:authorize="hasAnyRole('ATENDENTE','ADMIN')">
+					        <div class="table-responsive" th:unless="${#lists.isEmpty(listaPlanoAluno)}">
+					            <table class="table table-sm align-middle">
+					                <tbody>
+					                    <tr th:each="pa : ${listaPlanoAluno}">
+											<td th:text="${pa.plano.nome}">Lorem Ipsum</td>
+					                        <td th:text="${pa.dataInicio}">Lorem Ipsum</td>
+					                        <td th:text="${pa.plano.modalidade}">Lorem Ipsum</td>
+											<td th:onclick="|window.location.href='@{/plano/remover?id_plano={idp}&id_aluno={ida}(idp=${pa.plano.id}, ida=${aluno.id})}'|" sec:authorize="hasAnyRole('ATENDENTE','ADMIN')">
 											<a class="link-danger text-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-circle-fill" viewBox="0 0 16 16">
 											  <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293z"/>
 											</svg></a>
@@ -188,7 +186,7 @@
 
 							<select name="planoId" class="form-select" required>
 								<option value="" selected disabled>Selecione um plano...</option>
-								<option th:each="plano : ${todosPlanos}" th:value="${plano.id}" th:text="${plano.nome}">Plano</option>
+								<option th:each="plano : ${listaPlano}" th:value="${plano.id}" th:text="${plano.nome}">Plano</option>
 							</select>
 
 							<button type="submit" class="btn btn-primary bg-primary-pf text-nowrap">Incluir Plano</button>

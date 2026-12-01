@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import br.com.sistema.profit.model.Plano;
+import br.com.sistema.profit.model.PlanoAluno;
 import br.com.sistema.profit.model.Aluno;
+import br.com.sistema.profit.repository.PlanoAlunoRepository;
 import br.com.sistema.profit.security.NaoEncontradoException;
 import br.com.sistema.profit.security.FoiEncontradoException;
 import br.com.sistema.profit.service.AlunoService;
@@ -25,14 +27,16 @@ public class AlunoController implements CrudController<Aluno> {
 	AlunoService alunoService;
 	PlanoService planoService;
 	AvaliacaoFisicaService avaliacaoFisicaService;
+	PlanoAlunoRepository planoAlunoRepository; 
 
 	
 
 	public AlunoController(AlunoService alunoService, PlanoService planoService,
-			AvaliacaoFisicaService avaliacaoFisicaService) {
+			AvaliacaoFisicaService avaliacaoFisicaService, PlanoAlunoRepository planoAlunoRepository) {
 		this.alunoService = alunoService;
 		this.planoService = planoService;
 		this.avaliacaoFisicaService = avaliacaoFisicaService;
+		this.planoAlunoRepository = planoAlunoRepository;
 	}
 
 	@Override
@@ -52,8 +56,8 @@ public class AlunoController implements CrudController<Aluno> {
 			model.addAttribute("edit", false);
 			model.addAttribute("aluno", aluno);
 			model.addAttribute("listaAvaliacaoFisica", avaliacaoFisicaService.buscarPorAluno(aluno));
-			model.addAttribute("listaPlano", planoService.buscarPorAluno(aluno));
-			model.addAttribute("todosPlanos", planoService.listar());
+			model.addAttribute("listaPlanoAluno", planoAlunoRepository.findByAluno(aluno));
+			model.addAttribute("listaPlano", planoService.listar());
 			
 			return "aluno/form";
 		} catch(NaoEncontradoException  _) {
@@ -68,15 +72,19 @@ public class AlunoController implements CrudController<Aluno> {
 			Aluno aluno = alunoService.buscarPorId(alunoId);
 			Plano plano = planoService.buscarPorId(planoId);
 			
-			plano.getAlunos().add(aluno);
-			planoService.salvar(plano);
+			
+			PlanoAluno planoAluno = new PlanoAluno();
+			planoAluno.setAluno(aluno);
+			planoAluno.setPlano(plano);
+			planoAluno.setDataInicio(java.time.LocalDate.now());
+			
+			planoAlunoRepository.save(planoAluno);
+			
 			
 			return "redirect:/aluno/visualizar?id=" + alunoId + "&msg=s-saved";
 		} catch (NaoEncontradoException _) {
 			return "redirect:/aluno/listar?msg=e-notFound";
-		} catch (FoiEncontradoException _) {
-			return "redirect:/aluno/visualizar?id=" + alunoId + "&msg=e-sameName";
-		}
+		} 
 	}
 	
 	@Override
