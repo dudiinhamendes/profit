@@ -10,9 +10,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import br.com.sistema.profit.model.Plano;
+import br.com.sistema.profit.model.PlanoAluno;
 import br.com.sistema.profit.model.Aluno;
 import br.com.sistema.profit.repository.PlanoAlunoRepository;
 import br.com.sistema.profit.security.NaoEncontradoException;
+import br.com.sistema.profit.security.FoiEncontradoException;
 import br.com.sistema.profit.service.AlunoService;
 import br.com.sistema.profit.service.AvaliacaoFisicaService;
 import br.com.sistema.profit.service.PlanoService;
@@ -54,12 +57,36 @@ public class AlunoController implements CrudController<Aluno> {
 			model.addAttribute("aluno", aluno);
 			model.addAttribute("listaAvaliacaoFisica", avaliacaoFisicaService.buscarPorAluno(aluno));
 			model.addAttribute("listaPlanoAluno", planoAlunoRepository.findByAluno(aluno));
+			model.addAttribute("listaPlano", planoService.listar());
+			
 			return "aluno/form";
 		} catch(NaoEncontradoException  _) {
 			return "redirect:/aluno/listar?msg=e-notFound";
 		}
 	}
 
+	@PostMapping("/incluir-plano")
+	@PreAuthorize("hasAnyRole('ATENDENTE', 'ADMIN')")
+	public String incluirPlano(@RequestParam Long alunoId, @RequestParam Long planoId) {
+		try {
+			Aluno aluno = alunoService.buscarPorId(alunoId);
+			Plano plano = planoService.buscarPorId(planoId);
+			
+			
+			PlanoAluno planoAluno = new PlanoAluno();
+			planoAluno.setAluno(aluno);
+			planoAluno.setPlano(plano);
+			planoAluno.setDataInicio(java.time.LocalDate.now());
+			
+			planoAlunoRepository.save(planoAluno);
+			
+			
+			return "redirect:/aluno/visualizar?id=" + alunoId + "&msg=s-saved";
+		} catch (NaoEncontradoException _) {
+			return "redirect:/aluno/listar?msg=e-notFound";
+		} 
+	}
+	
 	@Override
 	@GetMapping("/editar")
 	@PreAuthorize("hasAnyRole('ATENDENTE', 'ADMIN')")

@@ -16,6 +16,7 @@ import br.com.sistema.profit.repository.PlanoAlunoRepository;
 import br.com.sistema.profit.repository.PlanoRepository;
 import br.com.sistema.profit.security.FoiEncontradoException;
 import br.com.sistema.profit.security.NaoEncontradoException;
+import jakarta.transaction.Transactional;
 
 @Service
 public class PlanoService {
@@ -47,7 +48,6 @@ public class PlanoService {
 				.map(PlanoAluno::getPlano)
 				.toList();
 		
-		// return planoRepository.findAllByAlunos(aluno);
 	}
 	
 	public void deletar(Long id) {
@@ -67,6 +67,7 @@ public class PlanoService {
 	}
 
 
+	@Transactional 
 	public void removerAluno(Long idPlano, Long idAluno) {
 		Optional<PlanoAluno> planoAluno = planoAlunoRepository.findByPlanoIdAndAlunoId(idPlano, idAluno);
 		planoAluno.ifPresent(planoAlunoRepository::delete);
