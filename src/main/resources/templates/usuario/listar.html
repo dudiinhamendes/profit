@@ -19,7 +19,7 @@
 						<th>Nome</th>
 						<th>Nivel de Acesso</th>
 						<th class="d-none d-md-table-cell">Data de Criação</th>
-						<th>Status</th>
+						<th>Situação</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -31,7 +31,7 @@
 						<td th:text="${u.dataCriacaoFormatada}" class="text-nowrap d-none d-md-table-cell"></td>
 						<td>
 							<span th:if="${u.ativo}" class="badge bg-primary">Ativo</span>
-							<span th:unless="${u.ativo}" class="badge bg-warning text-dark">Inativo</span>
+							<span th:unless="${u.ativo}" class="badge bg-warning">Inativo</span>
 						</td>
 					</tr>
 					<tr th:if="${#lists.isEmpty(listaUsuario)}">
